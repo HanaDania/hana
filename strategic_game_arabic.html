@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لعبة التفكير الاستراتيجي</title>
+  <style>
+    :root {
+      --bg: #f3f8ff;
+      --card: #ffffff;
+      --primary: #2c62d6;
+      --success: #198754;
+      --danger: #d63384;
+      --text: #1f2a44;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Tahoma", "Arial", sans-serif;
+      background: linear-gradient(150deg, #d8ebff, var(--bg));
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .game {
+      width: min(860px, 100%);
+      background: var(--card);
+      border-radius: 18px;
+      box-shadow: 0 12px 30px rgba(31, 42, 68, 0.18);
+      overflow: hidden;
+    }
+
+    .header {
+      background: var(--primary);
+      color: white;
+      padding: 20px;
+    }
+
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: 1.7rem;
+    }
+
+    .header p {
+      margin: 0;
+      opacity: 0.95;
+      font-size: 1rem;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      font-size: 0.95rem;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: bold;
+    }
+
+    .content {
+      padding: 24px;
+    }
+
+    .question-box {
+      border: 2px dashed #afc9ff;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 20px;
+      background: #f8fbff;
+    }
+
+    .question-type {
+      display: inline-block;
+      background: #e7f0ff;
+      color: #2046a3;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+
+    #questionText {
+      margin: 0;
+      line-height: 1.9;
+      font-size: 1.2rem;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .option {
+      border: 2px solid #cde1ff;
+      border-radius: 12px;
+      background: white;
+      padding: 12px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: right;
+    }
+
+    .option:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .option.correct {
+      border-color: var(--success);
+      background: #e8fff1;
+      color: #0d5a37;
+      font-weight: bold;
+    }
+
+    .option.wrong {
+      border-color: var(--danger);
+      background: #ffe9f4;
+      color: #8a1450;
+      font-weight: bold;
+    }
+
+    .controls {
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #hintBtn { background: #fff2cc; color: #6f5600; }
+    #nextBtn { background: var(--primary); color: white; }
+    #restartBtn { background: #f0f0f0; color: #333; }
+
+    #feedback {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      min-height: 24px;
+      background: #f5f8ff;
+    }
+
+    .final {
+      display: none;
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 14px;
+      background: #f0fff4;
+      border: 2px solid #a6efc1;
+    }
+
+    .final h2 {
+      margin: 0 0 10px;
+      color: #125d39;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <section class="game">
+    <header class="header">
+      <h1>🧠 لعبة الألغاز والتفكير الاستراتيجي</h1>
+      <p>20 سؤالًا ممتعًا لطلاب الصف الخامس — اختر الإجابة الصحيحة وتدرّب على التفكير الذكي!</p>
+      <div class="stats">
+        <span class="badge" id="progress">السؤال: 1 / 20</span>
+        <span class="badge" id="score">النقاط: 0</span>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="question-box">
+        <span class="question-type" id="questionType">لغز</span>
+        <p id="questionText"></p>
+      </div>
+
+      <div class="options" id="optionsContainer"></div>
+
+      <div id="feedback">اختر إجابة لتبدأ!</div>
+
+      <div class="controls">
+        <button id="hintBtn">💡 تلميح</button>
+        <button id="nextBtn" disabled>التالي</button>
+        <button id="restartBtn">إعادة اللعبة</button>
+      </div>
+
+      <div class="final" id="finalBox">
+        <h2>🎉 أحسنت!</h2>
+        <p id="finalMessage"></p>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const questions = [
+      { type: "لغز", q: "شيء له أسنان لكنه لا يعض، ما هو؟", options: ["المشط", "السمكة", "القفل", "الكتاب"], answer: 0, hint: "نستخدمه لترتيب الشعر." },
+      { type: "رياضيات", q: "مع ليلى 36 حبة حلوى، وزعتها بالتساوي على 6 أطفال. كم حبة لكل طفل؟", options: ["5", "6", "7", "8"], answer: 1, hint: "36 ÷ 6" },
+      { type: "تفكير", q: "إذا كان اليوم الأربعاء، فبعد 10 أيام أي يوم سيكون؟", options: ["الجمعة", "السبت", "الأحد", "الاثنين"], answer: 1, hint: "10 أيام = أسبوع + 3 أيام." },
+      { type: "لغز", q: "كلما أخذت منه كبر، ما هو؟", options: ["الحفرة", "الثلج", "الكتاب", "الهواء"], answer: 0, hint: "فكر في الحفر." },
+      { type: "رياضيات", q: "عدد إذا ضربته في 4 ثم أضفت 6 يصبح 30. ما العدد؟", options: ["5", "6", "7", "8"], answer: 1, hint: "اعكس العملية: (30 - 6) ÷ 4" },
+      { type: "تفكير", q: "في سباق، تجاوزتِ الطالبة التي في المركز الثاني. في أي مركز أصبحتِ؟", options: ["الأول", "الثاني", "الثالث", "الرابع"], answer: 1, hint: "أخذتِ مكانها مباشرة." },
+      { type: "لغز", q: "شيء يمشي بلا أرجل ويدخل الأذن، ما هو؟", options: ["الضوء", "الصوت", "الماء", "الريح"], answer: 1, hint: "نسمعه ولا نراه." },
+      { type: "رياضيات", q: "ما العدد التالي في النمط: 2، 4، 8، 16، ؟", options: ["18", "24", "30", "32"], answer: 3, hint: "كل مرة نضرب في 2." },
+      { type: "تفكير", q: "لديك 3 صناديق: ذهب، فضة، نحاس. كل الملصقات خاطئة. من أي صندوق تسحبين أولًا لتعرفي الجميع؟", options: ["صندوق الذهب", "صندوق الفضة", "الصندوق المكتوب عليه ذهب+فضة", "أي صندوق"], answer: 2, hint: "ابدئي بالصندوق ذي الملصق المركّب الخاطئ." },
+      { type: "لغز", q: "بيت بلا أبواب ولا نوافذ وفي داخله نجمة. ما هو؟", options: ["البيضة", "البرتقالة", "المدرسة", "الكتاب"], answer: 0, hint: "شيء نأكله على الفطور أحيانًا." },
+      { type: "رياضيات", q: "إذا كان 5 × ( ؟ ) = 45، فما العدد؟", options: ["8", "9", "10", "11"], answer: 1, hint: "45 ÷ 5" },
+      { type: "تفكير", q: "أمامك 9 كرات: 8 متساوية وواحدة أثقل قليلًا. كم مرة تحتاجين الميزان ذي الكفتين لمعرفة الأثقل؟", options: ["مرة واحدة", "مرتان", "3 مرات", "4 مرات"], answer: 1, hint: "قسّمي 9 إلى 3 مجموعات." },
+      { type: "لغز", q: "شيء كلما زاد نقص، ما هو؟", options: ["العمر", "العقل", "الماء", "النور"], answer: 0, hint: "يمر مع الأيام." },
+      { type: "رياضيات", q: "قطار قطع 120 كم في ساعتين بسرعة ثابتة. ما سرعته في الساعة؟", options: ["50 كم/س", "55 كم/س", "60 كم/س", "65 كم/س"], answer: 2, hint: "المسافة ÷ الزمن" },
+      { type: "تفكير", q: "إذا كانت جميع القطط حيوانات، وبعض الحيوانات سريعة، فهل يمكن الجزم أن بعض القطط سريعة؟", options: ["نعم دائمًا", "لا يمكن الجزم", "مستحيل", "فقط إذا كانت سوداء"], answer: 1, hint: "المعطيات لا تربط القطط مباشرة بالسرعة." },
+      { type: "لغز", q: "له عين واحدة لكنه لا يرى، ما هو؟", options: ["الإبرة", "الخفاش", "الدبوس", "المفتاح"], answer: 0, hint: "يستخدم في الخياطة." },
+      { type: "رياضيات", q: "اشترت مريم 3 دفاتر بسعر 7 شواكل للدفتر ودفعت 25 شيكلًا. كم الباقي؟", options: ["2", "3", "4", "5"], answer: 2, hint: "ثمن الدفاتر = 3 × 7" },
+      { type: "تفكير", q: "في صف فيه 30 طالبًا، إذا صافح كل طالب طالبًا واحدًا مرة واحدة فقط، كم مصافحة تحدث؟", options: ["15", "30", "60", "450"], answer: 0, hint: "كل مصافحة تشمل طالبين." },
+      { type: "لغز", q: "شيء إذا لمسته صاح، ما هو؟", options: ["الهاتف", "الجرس", "القلم", "الكتاب"], answer: 1, hint: "نستخدمه في الأبواب والمدارس." },
+      { type: "رياضيات", q: "ما ناتج 99 + 101؟", options: ["180", "190", "200", "210"], answer: 2, hint: "اقترب من 100 + 100." }
+    ];
+
+    let current = 0;
+    let score = 0;
+    let answered = false;
+
+    const questionText = document.getElementById("questionText");
+    const questionType = document.getElementById("questionType");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const feedback = document.getElementById("feedback");
+    const progress = document.getElementById("progress");
+    const scoreView = document.getElementById("score");
+    const nextBtn = document.getElementById("nextBtn");
+    const hintBtn = document.getElementById("hintBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const finalBox = document.getElementById("finalBox");
+    const finalMessage = document.getElementById("finalMessage");
+
+    function renderQuestion() {
+      answered = false;
+      nextBtn.disabled = true;
+      feedback.textContent = "اختر أفضل إجابة!";
+      finalBox.style.display = "none";
+
+      const item = questions[current];
+      questionType.textContent = item.type;
+      questionText.textContent = item.q;
+      progress.textContent = `السؤال: ${current + 1} / ${questions.length}`;
+      scoreView.textContent = `النقاط: ${score}`;
+
+      optionsContainer.innerHTML = "";
+      item.options.forEach((opt, index) => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.textContent = opt;
+        btn.addEventListener("click", () => checkAnswer(index, btn));
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selectedIndex, selectedBtn) {
+      if (answered) return;
+      answered = true;
+      nextBtn.disabled = false;
+
+      const item = questions[current];
+      const optionButtons = [...document.querySelectorAll(".option")];
+
+      optionButtons.forEach((btn, index) => {
+        btn.disabled = true;
+        if (index === item.answer) btn.classList.add("correct");
+      });
+
+      if (selectedIndex === item.answer) {
+        score += 5;
+        selectedBtn.classList.add("correct");
+        feedback.textContent = "✅ إجابة رائعة! تفكيرك ممتاز.";
+      } else {
+        selectedBtn.classList.add("wrong");
+        feedback.textContent = `❌ ليست الإجابة الصحيحة. الصحيح هو: ${item.options[item.answer]}`;
+      }
+
+      scoreView.textContent = `النقاط: ${score}`;
+    }
+
+    hintBtn.addEventListener("click", () => {
+      const item = questions[current];
+      feedback.textContent = `💡 تلميح: ${item.hint}`;
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (current < questions.length - 1) {
+        current++;
+        renderQuestion();
+      } else {
+        showFinal();
+      }
+    });
+
+    function showFinal() {
+      questionText.textContent = "انتهت الجولة!";
+      questionType.textContent = "النتيجة النهائية";
+      optionsContainer.innerHTML = "";
+      feedback.textContent = "";
+      nextBtn.disabled = true;
+
+      const maxScore = questions.length * 5;
+      let level = "رائع جدًا";
+      if (score < 50) level = "بداية جميلة";
+      else if (score < 80) level = "ممتاز";
+
+      finalMessage.textContent = `حصلت على ${score} من ${maxScore}. مستواك: ${level}. جرّب مرة أخرى لتحسين النتيجة!`;
+      finalBox.style.display = "block";
+      progress.textContent = `السؤال: ${questions.length} / ${questions.length}`;
+    }
+
+    restartBtn.addEventListener("click", () => {
+      current = 0;
+      score = 0;
+      renderQuestion();
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>
